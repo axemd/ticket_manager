@@ -1,0 +1,206 @@
+{% extends 'base.html.twig' %}
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-start mb-4">
+                <div>
+                    <p class="text-uppercase text-muted mb-1 small fw-semibold">Ticket #{{ ticket.id }}</p>
+                    <h1 class="h3 fw-bold mb-2">{{ ticket.title }}</h1>
+                    <div class="d-flex flex-wrap gap-3 text-muted small mb-2">
+                        <span>Créé par :
+                            {% if ticket.createdBy %}
+                                <strong>
+                                    <a href="{{ path('profile_show', {id: ticket.createdBy.id}) }}" class="text-decoration-none">
+                                        {{ ticket.createdBy.firstName }} {{ ticket.createdBy.lastName }}
+                                    </a>
+                                </strong>
+                            {% else %}
+                                <strong>Inconnu</strong>
+                            {% endif %}
+                        </span>
+                        <span>Catégorie : <strong>{{ ticket.category ? ticket.category.name : 'N/A' }}</strong></span>
+                        <span>Statut : <strong>{{ ticket.status ? ticket.status.name : 'N/A' }}</strong></span>
+                        <span>Priorité : <strong>P{{ ticket.priority }}</strong></span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                        <span class="text-muted small">Étiquettes :</span>
+                        {% if ticket.tags|length > 0 %}
+                            {% for tag in ticket.tags %}
+                                <span class="badge" style="background-color: {{ tag.color|default('#6c757d') }}">{{ tag.name }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted small">N/A</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-3 text-muted small">
+                        <span>Créé le {{ ticket.createdAt|date('d/m/Y à H:i') }}</span>
+                        <span>Modifié le {{ ticket.updatedAt|date('d/m/Y à H:i') }}</span>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ path('tickets_edit', {id: ticket.id}) }}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    {% if ticket.status and ticket.status.name == 'Fermé' %}
+                        <form method="post" action="{{ path('tickets_change_status', {id: ticket.id, statusName: 'Ouvert'}) }}" class="m-0">
+                            <input type="hidden" name="_token" value="{{ csrf_token('change_status_' ~ ticket.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Réouvrir</button>
+                        </form>
+                    {% elseif ticket.status and ticket.status.name != 'Fermé' %}
+                        <form method="post" action="{{ path('tickets_change_status', {id: ticket.id, statusName: 'Fermé'}) }}" class="m-0">
+                            <input type="hidden" name="_token" value="{{ csrf_token('change_status_' ~ ticket.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-warning">Fermer</button>
+                        </form>
+                    {% endif %}
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <form method="post" action="{{ path('tickets_delete', {id: ticket.id}) }}" class="m-0" onsubmit="return confirm('Supprimer définitivement ce ticket ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_ticket_' ~ ticket.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Supprimer</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% include 'ticket/_flash.html.twig' %}
+
+            <div class="row g-4">
+                <div class="col-12 col-lg-8">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <h2 class="h5 fw-semibold mb-3">Description</h2>
+                            <p class="mb-0 text-muted">{{ ticket.description ?: 'Aucune description fournie.' }}</p>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="h5 fw-semibold mb-0">Historique</h2>
+                            </div>
+                            <ul class="list-group list-group-flush">
+                                {% for entry in ticket.histories %}
+                                    <li class="list-group-item px-0">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                {% if entry.fieldName %}
+                                                    <strong>{{ entry.fieldName }}</strong>
+                                                    <div class="small text-muted mt-1">
+                                                        <span class="badge bg-light text-dark">{{ entry.oldValue }}</span>
+                                                        →
+                                                        <span class="badge bg-light text-dark">{{ entry.newValue }}</span>
+                                                    </div>
+                                                {% elseif entry.oldStatus or entry.newStatus %}
+                                                    <strong>Statut</strong>
+                                                    <div class="small text-muted mt-1">
+                                                        <span class="badge bg-secondary">{% if entry.oldStatus %}{{ entry.oldStatus.name }}{% else %}Aucun{% endif %}</span>
+                                                        →
+                                                        <span class="badge bg-secondary">{% if entry.newStatus %}{{ entry.newStatus.name }}{% else %}Aucun{% endif %}</span>
+                                                    </div>
+                                                {% else %}
+                                                    <strong>Modification</strong>
+                                                {% endif %}
+                                                {% if entry.note %}
+                                                    <p class="mb-0 text-muted small mt-1">{{ entry.note }}</p>
+                                                {% endif %}
+                                            </div>
+                                            <span class="text-muted small text-nowrap ms-2">{{ entry.changedAt ? entry.changedAt|date('d/m/Y H:i') : '' }}</span>
+                                        </div>
+                                    </li>
+                                {% else %}
+                                    <li class="list-group-item px-0 text-muted">Aucun historique.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                    <div class="card border-0 shadow-sm mb-4">
+                        <div class="card-body p-4">
+                            <h2 class="h5 fw-semibold mb-3">Ajouter un commentaire</h2>
+                            {{ form_start(comment_form) }}
+                                {{ form_widget(comment_form.content, {
+                                    'attr': {
+                                        'class': 'form-control mb-3',
+                                        'rows': 4,
+                                        'placeholder': 'Écrivez votre commentaire...'
+                                    }
+                                }) }}
+                                {{ form_errors(comment_form.content) }}
+
+                                <div class="d-grid">
+                                    <button type="submit" class="btn btn-primary">
+                                        Publier
+                                    </button>
+                                </div>
+                            {{ form_end(comment_form) }}
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-4">
+                            <h2 class="h5 fw-semibold mb-3">Commentaires ({{ ticket.comments|length }})</h2>
+                            {% if ticket.comments|length > 0 %}
+                                <div class="vstack gap-3">
+                                    {% for comment in ticket.comments %}
+                                        <div class="p-3 bg-light rounded position-relative">
+                                            <div class="d-flex gap-2">
+                                                <div class="flex-shrink-0">
+                                                    {% if comment.author %}
+                                                        {% if comment.author.profilePicture %}
+                                                            <img src="{{ asset('uploads/profiles/' ~ comment.author.profilePicture) }}"
+                                                                 alt="{{ comment.author.firstName }}"
+                                                                 class="rounded-circle border"
+                                                                 style="width: 40px; height: 40px; object-fit: cover;">
+                                                        {% else %}
+                                                            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center"
+                                                                 style="width: 40px; height: 40px; font-size: 0.9rem; font-weight: bold;">
+                                                                {{ comment.author.firstName|first }}{{ comment.author.lastName|first }}
+                                                            </div>
+                                                        {% endif %}
+                                                    {% else %}
+                                                        <div class="rounded-circle bg-secondary text-white d-inline-flex align-items-center justify-content-center"
+                                                             style="width: 40px; height: 40px; font-size: 0.9rem;">
+                                                            ?
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="flex-grow-1">
+                                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                                        <div>
+                                                            {% if comment.author %}
+                                                                <strong class="text-primary small">
+                                                                    <a href="{{ path('profile_show', {id: comment.author.id}) }}" class="text-decoration-none">
+                                                                        {{ comment.author.firstName }} {{ comment.author.lastName }}
+                                                                    </a>
+                                                                </strong>
+                                                            {% else %}
+                                                                <strong class="text-muted small">Utilisateur inconnu</strong>
+                                                            {% endif %}
+                                                            <span class="text-muted small d-block">{{ comment.createdAt|date('d/m/Y à H:i') }}</span>
+                                                        </div>
+                                                        {% if is_granted('ROLE_ADMIN') %}
+                                                            <form method="post" action="{{ path('tickets_comment_delete', {ticketId: ticket.id, commentId: comment.id}) }}" class="m-0" onsubmit="return confirm('Supprimer ce commentaire ?');">
+                                                                <input type="hidden" name="_token" value="{{ csrf_token('delete_comment_' ~ comment.id) }}">
+                                                                <button type="submit" class="btn btn-sm btn-link text-danger p-0">×</button>
+                                                            </form>
+                                                        {% endif %}
+                                                    </div>
+                                                    <p class="mb-0 small">{{ comment.content }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <p class="text-muted small mb-0">Aucun commentaire pour le moment.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

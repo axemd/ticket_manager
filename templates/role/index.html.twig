@@ -1,0 +1,81 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Rôles{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Rôles</h1>
+    <a href="{{ path('roles_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau rôle
+    </a>
+</div>
+
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4 py-3">#</th>
+                        <th class="py-3">Nom</th>
+                        <th class="py-3">Description</th>
+                        <th class="py-3">Catégories</th>
+                        <th class="py-3 text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for role in roles %}
+                    <tr>
+                        <td class="px-4 py-3">{{ role.id }}</td>
+                        <td class="py-3">
+                            <span class="fw-semibold">{{ role.name }}</span>
+                        </td>
+                        <td class="py-3">
+                            <span class="text-muted">{{ role.description|default('N/A') }}</span>
+                        </td>
+                        <td class="py-3">
+                            <span class="badge bg-info text-dark">{{ role.categoryCount }} catégorie(s)</span>
+                        </td>
+                        <td class="py-3 text-end pe-4">
+                            <a href="{{ path('roles_manage_categories', {id: role.id}) }}" class="btn btn-sm btn-outline-secondary me-2">
+                                <i class="bi bi-folder-check me-1"></i>Gérer
+                            </a>
+                            <a href="{{ path('roles_edit', {id: role.id}) }}" class="btn btn-sm btn-outline-primary me-2">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </a>
+                            <form action="{{ path('roles_delete', {id: role.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Confirmer la suppression ?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>Supprimer
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="bi bi-person-x fs-1 d-block mb-2"></i>
+                            Aucun rôle
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Étiquettes{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Étiquettes</h1>
+    <a href="{{ path('tags_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Nouvelle étiquette
+    </a>
+</div>
+
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4 py-3">#</th>
+                        <th class="py-3">Nom</th>
+                        <th class="py-3">Couleur</th>
+                        <th class="py-3 text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tag in tags %}
+                    <tr>
+                        <td class="px-4 py-3">{{ tag.id }}</td>
+                        <td class="py-3">
+                            <span class="badge" style="background-color: {{ tag.color|default('#6c757d') }}">{{ tag.name }}</span>
+                        </td>
+                        <td class="py-3">
+                            {% if tag.color %}
+                                <span class="d-inline-block rounded" style="width: 30px; height: 20px; background-color: {{ tag.color }}"></span>
+                                <span class="text-muted ms-2">{{ tag.color }}</span>
+                            {% else %}
+                                <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 text-end pe-4">
+                            <a href="{{ path('tags_edit', {id: tag.id}) }}" class="btn btn-sm btn-outline-primary me-2">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </a>
+                            <form action="{{ path('tags_delete', {id: tag.id}) }}" method="post" class="d-inline"
+                                  onsubmit="return confirm('{% if tag.ticketCount > 0 %}⚠️ Cette étiquette est utilisée sur {{ tag.ticketCount }} ticket(s).\n\nLa supprimer retirera cette étiquette de tous les tickets associés.\n\nConfirmer la suppression ?{% else %}Confirmer la suppression ?{% endif %}')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>Supprimer
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="bi bi-tags-x fs-1 d-block mb-2"></i>
+                            Aucune étiquette
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

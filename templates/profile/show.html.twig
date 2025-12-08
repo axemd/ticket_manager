@@ -1,0 +1,140 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Profil de {{ profileUser.firstName }} {{ profileUser.lastName }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-2 text-center mb-3 mb-md-0">
+                            {% if profileUser.profilePicture %}
+                                <img src="{{ asset('uploads/profiles/' ~ profileUser.profilePicture) }}"
+                                     alt="Photo de {{ profileUser.firstName }}"
+                                     class="rounded-circle img-fluid border"
+                                     style="width: 120px; height: 120px; object-fit: cover;">
+                            {% else %}
+                                <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center"
+                                     style="width: 120px; height: 120px; font-size: 2.5rem; font-weight: bold;">
+                                    {{ profileUser.firstName|first }}{{ profileUser.lastName|first }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-10">
+                            <h1 class="h3 fw-bold mb-2">{{ profileUser.firstName }} {{ profileUser.lastName }}</h1>
+                            <p class="text-muted mb-2">
+                                <i class="bi bi-envelope me-1"></i>{{ profileUser.email }}
+                            </p>
+                            {% if profileUser.role %}
+                                <p class="mb-2">
+                                    <span class="badge bg-primary">{{ profileUser.role.name }}</span>
+                                </p>
+                            {% endif %}
+                            {% if 'ROLE_ADMIN' in profileUser.roles %}
+                                <p class="mb-0">
+                                    <span class="badge bg-danger">Administrateur</span>
+                                </p>
+                            {% endif %}
+
+                            {% if app.user and app.user.id == profileUser.id %}
+                                <div class="mt-3">
+                                    <a href="{{ path('profile_edit', {id: profileUser.id}) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-pencil me-1"></i>Modifier mon profil
+                                    </a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-semibold mb-0">
+                            Tickets créés
+                            <span class="badge bg-secondary">{{ ticketCount }}</span>
+                        </h2>
+                    </div>
+
+                    {% if tickets|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Titre</th>
+                                        <th>Statut</th>
+                                        <th>Catégorie</th>
+                                        <th>Priorité</th>
+                                        <th>Date de création</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ticket in tickets %}
+                                        {% if ticket %}
+                                        <tr {% if unreadStatus[ticket.id] is defined and unreadStatus[ticket.id] %}class="fw-bold"{% endif %}>
+                                            <td class="text-muted">{{ ticket.id }}</td>
+                                            <td>
+                                                <a href="{{ path('tickets_show', {id: ticket.id}) }}" class="text-decoration-none">
+                                                    {{ ticket.title }}
+                                                </a>
+                                            </td>
+                                            <td>
+                                                {% if ticket.status %}
+                                                    <span class="badge bg-secondary">{{ ticket.status.name }}</span>
+                                                {% else %}
+                                                    <span class="text-muted">N/A</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ ticket.category ? ticket.category.name : 'N/A' }}</td>
+                                            <td>P{{ ticket.priority }}</td>
+                                            <td class="text-muted small">{{ ticket.createdAt|date('d/m/Y H:i') }}</td>
+                                            <td class="text-end">
+                                                <a href="{{ path('tickets_show', {id: ticket.id}) }}" class="btn btn-sm btn-outline-primary">
+                                                    Voir
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {# Pagination #}
+                        {% if totalPages > 1 %}
+                            <div class="d-flex justify-content-center mt-4">
+                                <nav>
+                                    <ul class="pagination">
+                                        <li class="page-item {% if currentPage == 1 %}disabled{% endif %}">
+                                            <a class="page-link" href="{{ path('profile_show', {id: profileUser.id, page: currentPage - 1}) }}">Précédent</a>
+                                        </li>
+                                        {% for p in 1..totalPages %}
+                                            <li class="page-item {% if p == currentPage %}active{% endif %}">
+                                                <a class="page-link" href="{{ path('profile_show', {id: profileUser.id, page: p}) }}">{{ p }}</a>
+                                            </li>
+                                        {% endfor %}
+                                        <li class="page-item {% if currentPage == totalPages %}disabled{% endif %}">
+                                            <a class="page-link" href="{{ path('profile_show', {id: profileUser.id, page: currentPage + 1}) }}">Suivant</a>
+                                        </li>
+                                    </ul>
+                                </nav>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                            <p class="mb-0">Aucun ticket créé par cet utilisateur.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

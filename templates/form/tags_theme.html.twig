@@ -1,0 +1,26 @@
+{% block choice_widget_expanded %}
+    {% if 'tags' in form.parent.vars.name %}
+        <div {{ block('widget_container_attributes') }}>
+            {% for child in form %}
+                <div class="form-check{% if expanded %} form-check-inline{% endif %}">
+                    {{ form_widget(child, {
+                        attr: {class: 'form-check-input'}
+                    }) }}
+                    {% if child.vars.label is not empty %}
+                        {% set label_html %}
+                            <span class="badge" style="background-color: {{ child.vars.choice_attr.color|default('#6c757d') }}">
+                                {{ child.vars.label }}
+                            </span>
+                        {% endset %}
+                        {{ form_label(child, label_html|raw, {
+                            label_attr: {class: 'form-check-label'}
+                        }) }}
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {{ parent() }}
+    {% endif %}
+{% endblock %}
+

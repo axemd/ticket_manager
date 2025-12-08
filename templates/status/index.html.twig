@@ -1,0 +1,64 @@
+﻿{% extends 'base.html.twig' %}
+{% block title %}Statuts{% endblock %}
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Statuts de tickets</h1>
+    <a href="{{ path('statuses_new') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>Nouveau statut
+    </a>
+</div>
+{% for message in app.flashes('success') %}
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+{% for message in app.flashes('error') %}
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+{% endfor %}
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4 py-3">#</th>
+                        <th class="py-3">Nom</th>
+                        <th class="py-3 text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for status in statuses %}
+                    <tr>
+                        <td class="px-4 py-3">{{ status.id }}</td>
+                        <td class="py-3">
+                            <span class="badge bg-secondary">{{ status.name }}</span>
+                        </td>
+                        <td class="py-3 text-end pe-4">
+                            <a href="{{ path('statuses_edit', {id: status.id}) }}" class="btn btn-sm btn-outline-primary me-2">
+                                <i class="bi bi-pencil me-1"></i>Modifier
+                            </a>
+                            <form action="{{ path('statuses_delete', {id: status.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Confirmer la suppression ?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>Supprimer
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="text-center py-5 text-muted">
+                            <i class="bi bi-tag-x fs-1 d-block mb-2"></i>
+                            Aucun statut
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

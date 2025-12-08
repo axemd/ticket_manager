@@ -1,0 +1,113 @@
+{% extends 'base.html.twig' %}
+{% block title %}Tickets{% endblock %}
+{% block body %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">Tickets</h1>
+                    <p class="text-muted small mb-0">
+                        Gérez vos tickets avec filtres et recherche
+                        <span class="badge bg-primary ms-2">{{ totalUserTickets }} ticket(s) accessible(s)</span>
+                    </p>
+                </div>
+                <a href="{{ path('tickets_new') }}" class="btn btn-primary">
+                    Nouveau ticket
+                </a>
+            </div>
+
+            {% include 'ticket/_flash.html.twig' %}
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <form method="get" action="{{ path('tickets_index') }}" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="search" class="form-label fw-semibold">Recherche</label>
+                            <input type="text" class="form-control" id="search" name="search" placeholder="Titre, description ou ID..." value="{{ app.request.get('search') }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="status" class="form-label fw-semibold">Statut</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">Tous les statuts</option>
+                                {% for status in statuses %}
+                                    <option value="{{ status.id }}" {% if app.request.get('status') == status.id %}selected{% endif %}>{{ status.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="category" class="form-label fw-semibold">Catégorie</label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="">Toutes les catégories</option>
+                                {% for category in categories %}
+                                    <option value="{{ category.id }}" {% if app.request.get('category') == category.id %}selected{% endif %}>{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="priority" class="form-label fw-semibold">Priorité</label>
+                            <select class="form-select" id="priority" name="priority">
+                                <option value="">Toutes</option>
+                                <option value="1" {% if app.request.get('priority') == '1' %}selected{% endif %}>P1</option>
+                                <option value="2" {% if app.request.get('priority') == '2' %}selected{% endif %}>P2</option>
+                                <option value="3" {% if app.request.get('priority') == '3' %}selected{% endif %}>P3</option>
+                                <option value="4" {% if app.request.get('priority') == '4' %}selected{% endif %}>P4</option>
+                                <option value="5" {% if app.request.get('priority') == '5' %}selected{% endif %}>P5</option>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex gap-2 pt-2">
+                            <button type="submit" class="btn btn-primary">
+                                Filtrer
+                            </button>
+                            <a href="{{ path('tickets_index') }}" class="btn btn-light">
+                                Réinitialiser
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% include 'ticket/_table.html.twig' with {tickets: tickets} %}
+
+            {# Pagination #}
+            {% if totalPages > 1 %}
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted small">
+                        Affichage de {{ tickets|length }} ticket(s) sur {{ totalTickets }} au total
+                    </div>
+                    <nav aria-label="Navigation des pages">
+                        <ul class="pagination pagination-sm mb-0">
+                            {# Bouton Précédent #}
+                            <li class="page-item {% if currentPage == 1 %}disabled{% endif %}">
+                                <a class="page-link" href="{{ path('tickets_index', app.request.query.all|merge({page: currentPage - 1})) }}" aria-label="Précédent">
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+
+                            {# Pages #}
+                            {% for page in 1..totalPages %}
+                                {% if page == 1 or page == totalPages or (page >= currentPage - 2 and page <= currentPage + 2) %}
+                                    <li class="page-item {% if page == currentPage %}active{% endif %}">
+                                        <a class="page-link" href="{{ path('tickets_index', app.request.query.all|merge({page: page})) }}">{{ page }}</a>
+                                    </li>
+                                {% elseif page == currentPage - 3 or page == currentPage + 3 %}
+                                    <li class="page-item disabled">
+                                        <span class="page-link">...</span>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+
+                            {# Bouton Suivant #}
+                            <li class="page-item {% if currentPage == totalPages %}disabled{% endif %}">
+                                <a class="page-link" href="{{ path('tickets_index', app.request.query.all|merge({page: currentPage + 1})) }}" aria-label="Suivant">
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
